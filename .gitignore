@@ -1,0 +1,26 @@
+# internal, never ship
+CLAUDE.md
+CLAUDE.local.md
+HANDOFF.md
+docs/PLAN.md
+.claude/
+graphify-out/
+.codegraph/
+.superpowers/
+
+# secrets
+.env
+.env.*
+*.key
+
+# raw third-party data (fetched by script, not redistributed)
+data/raw/
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+.ipynb_checkpoints/
