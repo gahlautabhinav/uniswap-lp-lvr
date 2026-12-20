@@ -1,0 +1,20 @@
+[project]
+name = "uniswap-lp-lvr"
+version = "0.1.0"
+description = "Uniswap v3 LP fees against loss-versus-rebalancing, before and after the protocol fee switch"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["numpy", "pandas", "pyarrow", "requests"]
+
+[project.optional-dependencies]
+dev = ["pytest", "hypothesis"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["lp_lvr"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

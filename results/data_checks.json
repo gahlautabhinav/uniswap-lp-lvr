@@ -1,0 +1,54 @@
+{
+  "events": {
+    "005 Burn": 108481,
+    "005 Flash": 469,
+    "005 Mint": 90365,
+    "005 SetFeeProtocol": 1,
+    "005 Swap": 4246433,
+    "030 Burn": 35126,
+    "030 Flash": 5,
+    "030 Mint": 22724,
+    "030 SetFeeProtocol": 1,
+    "030 Swap": 427637
+  },
+  "C8_swap_count": {
+    "ours": 534377,
+    "published": 534377,
+    "pass": true
+  },
+  "day_end_price_and_tick": {
+    "compared": 1404,
+    "different": [],
+    "pass": true
+  },
+  "C6_binance": {
+    "files_checked": 1408,
+    "checksum_mismatches": [],
+    "ETHUSDC": {
+      "days": 704,
+      "days_with_missing_rows": 0,
+      "missing_seconds": 0,
+      "share_of_seconds_without_trades": 0.4717,
+      "longest_stretch_without_trades_s": 168,
+      "days_with_missing_rows_over_60s": 0,
+      "days_with_no_trade_over_60s": 128
+    },
+    "ETHUSDT": {
+      "days": 704,
+      "days_with_missing_rows": 0,
+      "missing_seconds": 0,
+      "share_of_seconds_without_trades": 0.2096,
+      "longest_stretch_without_trades_s": 34,
+      "days_with_missing_rows_over_60s": 0,
+      "days_with_no_trade_over_60s": 0
+    },
+    "pass": true
+  },
+  "C5_second_node": {
+    "samples": 200,
+    "identical": 200,
+    "events_compared": 19286,
+    "different": [],
+    "pass": true
+  }
+}
