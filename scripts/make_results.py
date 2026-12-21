@@ -1,5 +1,10 @@
-"""All results of the study from the committed daily tables. Needs no raw data. Writes results/results.json and tables.md."""
+"""All results of the study from the committed daily tables. Needs no raw data. Writes results/results.json and tables.md.
+
+`--check` rebuilds them and fails if the committed files differ.
+"""
+import argparse
 import json
+from math import isclose
 from pathlib import Path
 
 import numpy as np
@@ -162,11 +167,32 @@ def tables(r):
     return "\n".join(L) + "\n"
 
 
-def main():
+def same(a, b):
+    """Equal up to the last digits of a float, which may differ between machines."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(same, a, b))
+    if isinstance(a, float) and isinstance(b, float):
+        return isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)
+    return type(a) is type(b) and a == b
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    check = ap.parse_args(argv).check
     src = ROOT / "data/derived"
     text = {"pool": str}
     r = summarise(pd.read_csv(src / "daily.csv", dtype=text), pd.read_csv(src / "realised_variance.csv"),
                   pd.read_csv(src / "liquidity_share.csv", dtype=text), json.loads((ROOT / "results/c9_clock.json").read_text()))
+    if check:
+        if not same(json.loads(json.dumps(r)), json.loads((ROOT / "results/results.json").read_text())):
+            raise SystemExit("results/results.json differs from data/derived")
+        if tables(r) != (ROOT / "results/tables.md").read_text(encoding="utf-8"):
+            raise SystemExit("results/tables.md differs from data/derived")
+        print("results match data/derived")
+        return
     (ROOT / "results/results.json").write_text(json.dumps(r, indent=1) + "\n", newline="\n")
     (ROOT / "results/tables.md").write_text(tables(r), encoding="utf-8", newline="\n")
     print(tables(r))

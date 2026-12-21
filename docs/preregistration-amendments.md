@@ -21,3 +21,7 @@ Written before any fee, volume or LVR total of the study period was computed. No
 13. **P6** uses swap cost plus gas at the main gas setting, divided by the LVR of the same position.
 14. **Hedged LP.** `fees − LVR` per day is reported as the mean per day of a position opened with $100,000 (its liquidity is constant between re-centrings, so its value drifts), its interval, and the share of days above zero, before costs.
 15. **Intervals for P5, P6 and P8.** Their ratios (R_net over full range, costs over LVR, LVR change) get intervals from the same 7-day draws.
+
+## 2. Closer earlier work found after the results (2026-12-21)
+
+The pre-registration says we did not find a study that applies one LVR and fee method on both sides of the switch. The repeated search before the README found one that comes close: Eric Falkenstein, "Uniswap LPs Losing More After Fee Switch" (19 August 2026), which tracks LP costs over fees for 22 pools and reports that the ratio rose in 2026. The README cites it and does not repeat the original statement. No result or prediction changes.

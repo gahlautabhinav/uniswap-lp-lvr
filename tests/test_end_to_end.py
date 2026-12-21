@@ -94,7 +94,8 @@ def world(tmp_path_factory):
         mp.setattr(make_results, "ROOT", root)
         check_prices.main()
         build_daily.main()
-        make_results.main()
+        make_results.main([])
+        make_results.main(["--check"])
         windows = {w: study.window(w) for w in ("before", "after")}
 
     def price_at(times, name="main"):
