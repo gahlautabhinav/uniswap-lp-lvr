@@ -6,6 +6,7 @@ POOLS = {
     "030": "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",  # USDC/WETH 0.30%
 }
 TICK_SPACING = {"005": 10, "030": 60}
+FEES = {"005": 500, "030": 3000}  # millionths
 
 BEFORE = (date(2025, 1, 11), date(2025, 12, 26))
 AFTER = (date(2025, 12, 29), date(2026, 12, 13))
