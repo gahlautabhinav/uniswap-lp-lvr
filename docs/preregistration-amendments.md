@@ -25,3 +25,7 @@ Written before any fee, volume or LVR total of the study period was computed. No
 ## 2. Closer earlier work found after the results (2026-12-21)
 
 The pre-registration says we did not find a study that applies one LVR and fee method on both sides of the switch. The repeated search before the README found one that comes close: Eric Falkenstein, "Uniswap LPs Losing More After Fee Switch" (19 August 2026), which tracks LP costs over fees for 22 pools and reports that the ratio rose in 2026. The README cites it and does not repeat the original statement. No result or prediction changes.
+
+## 3. Exploratory chart added after the results (2026-12-21)
+
+The README shows a rolling 28-day ratio of fees to LVR for the full range in the 0.05% pool. It was chosen after the results were seen, supports no prediction and is labelled exploratory.

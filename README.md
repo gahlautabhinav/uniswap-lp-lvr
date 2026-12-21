@@ -8,6 +8,8 @@ A measurement study of USDC/WETH on Ethereum: 350 days before and 350 days after
 
 `R_net` is the fees an LP keeps divided by LVR (loss-versus-rebalancing, what the LP loses to arbitrage). Below 1, fees do not cover the loss. Brackets are 95% intervals.
 
+![Fees kept by LPs divided by LVR, before and after the switch. In the 0.05% pool every range is below 1 in both periods. In the 0.30% pool both intervals include 1.](results/charts/ratio.svg)
+
 | Full range, 0.05% pool, 5-minute LVR | |
 |---|---|
 | `R_net` before the switch | **0.890 (0.814 to 0.970)** |
@@ -44,6 +46,12 @@ Narrow ranges are re-centred at a 5-minute mark when the pool price is outside t
 
 - With the before window cut at 9 November 2025, because the proposal became public that month, `R_net` before is 0.86 and `G` is 1.16 (0.98 to 1.38).
 - A delta-hedged LP who opened a full-range position with $100,000 made −$1.98 a day before the switch and −$2.65 a day after it, before hedging costs.
+
+### Over time
+
+![Rolling 28-day fees divided by LVR for the full range in the 0.05% pool, with the switch marked.](results/charts/rolling.svg)
+
+The 28-day ratio moves a lot on both sides of the switch: from 0.66 to 1.17 before it and from 0.49 to 1.19 after it. So the average of either period hides long stretches above and below it. This chart is exploratory: it was added after the results and was not pre-registered.
 
 All results: [results/tables.md](results/tables.md) and [results/results.json](results/results.json).
 
@@ -141,10 +149,11 @@ python -m pip install -r requirements.txt
 python -m pip install --no-deps -e .
 python -m pytest
 python scripts/make_results.py --check
+python scripts/make_charts.py --check
 python scripts/readme.py --check
 ```
 
-CI runs the same commands and fails if a result or a number in this README differs. To start from the raw data (public sources, no key needed), run in this order:
+CI runs the same commands and fails if a result, a chart or a number in this README differs. To start from the raw data (public sources, no key needed), run in this order:
 
 ```
 python scripts/fetch_chain.py
@@ -156,6 +165,7 @@ python scripts/fetch_base_fees.py
 python scripts/check_prices.py
 python scripts/build_daily.py
 python scripts/make_results.py
+python scripts/make_charts.py
 python scripts/readme.py
 ```
 

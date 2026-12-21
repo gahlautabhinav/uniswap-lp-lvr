@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from make_charts import ROLL, rolling
+
 ROOT = Path(__file__).resolve().parents[1]
 RANGES = {"005 full": "0.05%, full range", "005 20%": "0.05%, ±20%", "005 5%": "0.05%, ±5%", "005 1%": "0.05%, ±1%",
           "030 full": "0.30%, full range"}
@@ -30,6 +32,12 @@ def spike():
     return top["day"], int(top["recentrings"]), top["gas_cost"], d["gas_cost"].sum()
 
 
+def spread():
+    """Lowest and highest rolling ratio in each window, as drawn in the second chart."""
+    s = rolling(pd.read_csv(ROOT / "data/derived/daily.csv", dtype={"pool": str}))
+    return {w: (v.min(), v.max()) for w, (_, v) in s.items()}
+
+
 def wording_fits(r):
     """The sentences below were written for these findings. Stop if a rebuild ever changes them."""
     m, P = r["main_result"], r["predictions"]
@@ -52,6 +60,9 @@ def render():
     short = r["before_window_cut_at_2025-11-09"]
     hits = sum(p["verdict"] == "hit" for p in P.values())
     day, n_day, gas_day, gas_all = spike()
+    roll = spread()
+    if not all(lo < 1 < hi for lo, hi in roll.values()):
+        raise SystemExit("the wording on the rolling chart no longer fits")
     c1, c2 = replay["C1_daily_fee_growth"], replay["C2_liquidity_and_tick"]
     daily = sum(x["compared"] for x in c1.values()), sum(x["exactly_equal"] for x in c1.values())
     swaps = sum(x["swaps"] for x in c2.values())
@@ -82,6 +93,8 @@ A measurement study of USDC/WETH on Ethereum: {r['days']['before']} days before 
 ## Result
 
 `R_net` is the fees an LP keeps divided by LVR (loss-versus-rebalancing, what the LP loses to arbitrage). Below 1, fees do not cover the loss. Brackets are 95% intervals.
+
+![Fees kept by LPs divided by LVR, before and after the switch. In the 0.05% pool every range is below 1 in both periods. In the 0.30% pool both intervals include 1.](results/charts/ratio.svg)
 
 | Full range, 0.05% pool, 5-minute LVR | |
 |---|---|
@@ -115,6 +128,12 @@ Narrow ranges are re-centred at a 5-minute mark when the pool price is outside t
 
 - With the before window cut at 9 November 2025, because the proposal became public that month, `R_net` before is {short['R_net_before']['value']:.2f} and `G` is {ci(short['G'])}.
 - A delta-hedged LP who opened a full-range position with $100,000 made {usd(before['hedged_usd_per_day']['value'])} a day before the switch and {usd(after['hedged_usd_per_day']['value'])} a day after it, before hedging costs.
+
+### Over time
+
+![Rolling {ROLL}-day fees divided by LVR for the full range in the 0.05% pool, with the switch marked.](results/charts/rolling.svg)
+
+The {ROLL}-day ratio moves a lot on both sides of the switch: from {roll['before'][0]:.2f} to {roll['before'][1]:.2f} before it and from {roll['after'][0]:.2f} to {roll['after'][1]:.2f} after it. So the average of either period hides long stretches above and below it. This chart is exploratory: it was added after the results and was not pre-registered.
 
 All results: [results/tables.md](results/tables.md) and [results/results.json](results/results.json).
 
@@ -212,10 +231,11 @@ python -m pip install -r requirements.txt
 python -m pip install --no-deps -e .
 python -m pytest
 python scripts/make_results.py --check
+python scripts/make_charts.py --check
 python scripts/readme.py --check
 ```
 
-CI runs the same commands and fails if a result or a number in this README differs. To start from the raw data (public sources, no key needed), run in this order:
+CI runs the same commands and fails if a result, a chart or a number in this README differs. To start from the raw data (public sources, no key needed), run in this order:
 
 ```
 python scripts/fetch_chain.py
@@ -227,6 +247,7 @@ python scripts/fetch_base_fees.py
 python scripts/check_prices.py
 python scripts/build_daily.py
 python scripts/make_results.py
+python scripts/make_charts.py
 python scripts/readme.py
 ```
 

@@ -29,5 +29,7 @@ jobs:
         run: python -m pytest
       - name: Fail if the results do not follow from data/derived
         run: python scripts/make_results.py --check
+      - name: Fail if a chart differs from the results
+        run: python scripts/make_charts.py --check
       - name: Fail if a README number differs from the results
         run: python scripts/readme.py --check

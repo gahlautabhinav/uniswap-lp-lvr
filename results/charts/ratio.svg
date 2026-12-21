@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400" width="860" height="400" role="img" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<title>Fees kept by LPs over LVR, before and after the fee switch, by pool and range</title>
+<rect width="860" height="400" fill="#ffffff"/>
+<text x="24.0" y="32.0" font-size="18" fill="#191919" text-anchor="start" font-weight="600">Fees kept by LPs ÷ LVR</text>
+<text x="24.0" y="54.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">Below 1, fees do not cover the loss to arbitrage. Lines are 95% intervals. Before re-centring costs.</text>
+<circle cx="29.0" cy="76.0" r="5" fill="#257de0"/>
+<text x="40.0" y="80.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">Before the switch</text>
+<circle cx="179.0" cy="76.0" r="5" fill="#f47230"/>
+<text x="190.0" y="80.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">After the switch</text>
+<line x1="265.0" y1="100.0" x2="265.0" y2="360.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="265.0" y="380.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0.6</text>
+<line x1="415.0" y1="100.0" x2="415.0" y2="360.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="415.0" y="380.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0.8</text>
+<line x1="565.0" y1="100.0" x2="565.0" y2="360.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="565.0" y="380.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">1.0</text>
+<line x1="715.0" y1="100.0" x2="715.0" y2="360.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="715.0" y="380.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">1.2</text>
+<line x1="565.0" y1="94.0" x2="565.0" y2="360.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="565.0" y="88.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">1.0: fees equal the loss</text>
+<line x1="190.0" y1="360.0" x2="790.0" y2="360.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="176.0" y="130.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">0.05% pool, full range</text>
+<line x1="425.7" y1="117.0" x2="542.5" y2="117.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="482.3" cy="117.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="417.7" y="121.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0.89</text>
+<line x1="306.4" y1="135.0" x2="465.5" y2="135.0" stroke="#f47230" stroke-width="2" stroke-linecap="round"/>
+<circle cx="376.6" cy="135.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="298.4" y="139.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0.75</text>
+<text x="176.0" y="182.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">0.05% pool, ±20%</text>
+<line x1="406.8" y1="169.0" x2="534.8" y2="169.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="467.8" cy="169.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="398.8" y="173.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0.87</text>
+<line x1="304.4" y1="187.0" x2="468.5" y2="187.0" stroke="#f47230" stroke-width="2" stroke-linecap="round"/>
+<circle cx="377.2" cy="187.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="296.4" y="191.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0.75</text>
+<text x="176.0" y="234.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">0.05% pool, ±5%</text>
+<line x1="420.2" y1="221.0" x2="533.4" y2="221.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="474.3" cy="221.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="412.2" y="225.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0.88</text>
+<line x1="290.4" y1="239.0" x2="439.3" y2="239.0" stroke="#f47230" stroke-width="2" stroke-linecap="round"/>
+<circle cx="355.1" cy="239.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="282.4" y="243.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0.72</text>
+<text x="176.0" y="286.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">0.05% pool, ±1%</text>
+<line x1="446.3" y1="273.0" x2="524.5" y2="273.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="483.9" cy="273.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="438.3" y="277.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0.89</text>
+<line x1="271.3" y1="291.0" x2="378.1" y2="291.0" stroke="#f47230" stroke-width="2" stroke-linecap="round"/>
+<circle cx="321.6" cy="291.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="263.3" y="295.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0.68</text>
+<text x="176.0" y="338.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">0.30% pool, full range</text>
+<line x1="534.9" y1="325.0" x2="622.6" y2="325.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="574.0" cy="325.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="526.9" y="329.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">1.01</text>
+<line x1="428.4" y1="343.0" x2="759.8" y2="343.0" stroke="#f47230" stroke-width="2" stroke-linecap="round"/>
+<circle cx="571.0" cy="343.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="420.4" y="347.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">1.01</text>
+</svg>
