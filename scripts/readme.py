@@ -120,7 +120,7 @@ All results: [results/tables.md](results/tables.md) and [results/results.json](r
 
 ## Predictions
 
-Eight predictions were written down and tagged (`git tag preregistration`) before any analysis code existed: [docs/preregistration.md](docs/preregistration.md). **{hits} hit, {8 - hits} missed.**
+Eight predictions were written down and tagged (`git tag preregistration`) before this repo held any code: [docs/preregistration.md](docs/preregistration.md). **{hits} hit, {8 - hits} missed.**
 
 | # | Prediction | Verdict | What we saw |
 |---|---|---|---|
@@ -234,7 +234,7 @@ Raw events and prices are not redistributed. The repo holds their checksums, and
 
 ## AI assistance
 
-Claude (Anthropic) helped with code and drafts: the implementation, the data and result scripts and their runs, code reviews by separate AI agents, and drafts of these docs. Abhinav Gahlaut owns the design decisions, the pre-registered predictions and tolerances, and the reviews.
+Claude (Anthropic) helped with code and drafts: the implementation, the data and result scripts and their runs, code reviews by separate AI agents, and drafts of these docs. Abhinav Gahlaut chose the project, approved the pre-registered predictions and tolerances, and is responsible for the final work.
 
 ## Not advice
 
