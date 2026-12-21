@@ -11,7 +11,7 @@ def s_of(P):
 
 def test_units():
     """At 4,000 USDC per ETH a full-range position is half ETH, half USDC."""
-    (p,) = plan([0, 1], s_of([4000, 4000]), [4000.0, 4000.0], None, 100_000)
+    (p,) = plan([0, 1], s_of([4000, 4000]), [4000.0, 4000.0], None, 100_000, 10)
     x, y = holdings(s_of(4000), p.lower, p.upper, p.L)
     assert (x, y) == (pytest.approx(12.5, rel=1e-9), pytest.approx(50_000, rel=1e-9))
     assert price(s_of(4000)) == pytest.approx(4000)
@@ -19,7 +19,7 @@ def test_units():
 
 def test_lvr_by_hand():
     """Full range, price 2,500 to 3,600: x = l / sqrt(P), y = l sqrt(P), so LVR = l (3600/50 - 3600/60 - (60 - 50))."""
-    (p,) = plan([0, 300], s_of([2500, 3600]), [2500.0, 3600.0], None, 100_000)
+    (p,) = plan([0, 300], s_of([2500, 3600]), [2500.0, 3600.0], None, 100_000, 10)
     size = 100_000 / (2 * 50)
     assert lvr([p], np.array([0, 300]), s_of([2500, 3600]), np.array([2500.0, 3600.0])) == pytest.approx([size * 2], rel=1e-9)
 
@@ -32,7 +32,7 @@ def test_ranges_are_centred_rounded_outward_and_worth_the_stated_value(width):
         assert lower % 10 == upper % 10 == 0
         assert price(a) >= P * (1 + width) > price(a) / 1.0011
         assert price(b) <= P / (1 + width) < price(b) * 1.0011
-        (p,) = plan([0, 1], s_of([P, P]), [P * 1.001] * 2, width, 100_000)
+        (p,) = plan([0, 1], s_of([P, P]), [P * 1.001] * 2, width, 100_000, 10)
         x, y = holdings(s_of(P), p.lower, p.upper, p.L)
         assert x * P * 1.001 + y == pytest.approx(100_000)
 
@@ -41,7 +41,7 @@ def test_recentring_rule():
     """Leaves the range at mark 2, comes back in range of the new position, leaves again only at the last mark."""
     P = np.array([3000, 3020, 3100, 3110, 3090, 3300.0])
     t = np.arange(6) * 300
-    a, b = plan(t, s_of(P), P, 0.01, 100_000)
+    a, b = plan(t, s_of(P), P, 0.01, 100_000, 10)
     assert (a.start, a.end, b.start, b.end) == (0, 600, 600, 1500)
     assert (a.lower, a.upper) == tick_range(s_of(3000), 0.01, 10) and (b.lower, b.upper) == tick_range(s_of(3100), 0.01, 10)
 
@@ -49,7 +49,7 @@ def test_recentring_rule():
 def test_recentring_belongs_to_the_old_position_and_long_intervals_are_split():
     P = np.array([3000, 3100, 3050, 3000.0])
     t = np.arange(4) * 300
-    pos = plan(t, s_of(P), P, 0.01, 100_000)
+    pos = plan(t, s_of(P), P, 0.01, 100_000, 10)
     each = lvr(pos, t, s_of(P), P)
     assert each[0] == pytest.approx(lvr([pos[0]], t[:2], s_of(P[:2]), P[:2])[0])
     coarse = np.array([0, 300, 900])  # a long interval cut at the re-centring at 300
@@ -93,3 +93,13 @@ def test_full_range_uses_the_widest_usable_ticks():
     assert tick_range(s_of(3000), None, 10) == (-887270, 887270)
     assert tick_range(s_of(3000), None, 60) == (-887220, 887220)
     assert sqrt_at(887270) > sqrt_at(887220)
+
+
+def test_tiny_step_outside_the_range_earns_nothing():
+    """The two prices differ but 1/price rounds to the same number."""
+    near = 2.5e-5 * (1 + np.arange(100) * 2.0**-52)
+    lo = next(v for v in near if 1 / v == 1 / np.nextafter(v, 1))
+    p = Position(0, 10, 195000, 195010, 1e18)
+    one = np.ones(1)
+    got = fees([p], one, np.zeros(1, int), one * lo, one * np.nextafter(lo, 1), one, one)
+    assert got.tolist() == [0.0]

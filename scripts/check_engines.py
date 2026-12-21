@@ -1,4 +1,8 @@
-"""C3 and C4 of the pre-registration, on simulated prices only."""
+"""C3 and C4 of the pre-registration, on simulated prices only.
+
+C4 takes the positions from the code under test, so it cannot see a wrong size, a wrong range or a late re-centring.
+Those are covered by hand-worked cases in tests/test_lvr.py.
+"""
 import json
 from concurrent.futures import ProcessPoolExecutor
 from math import sqrt
@@ -21,7 +25,7 @@ def c3(paths=40, n=27_000, dt=300):
     for _ in range(paths):
         P = market(rng, n, dt, VOL)
         s = 1e6 / np.sqrt(P)
-        pos = plan(t, s, P, None, VALUE)
+        pos = plan(t, s, P, None, VALUE, 10)
         ours += lvr(pos, t, s, P).sum()
         theory += (pos[0].L * 1e-12 * VOL**2 * np.sqrt(P[:-1]) / 4).sum() * dt / YEAR
     err = float(ours / theory - 1)
@@ -70,14 +74,14 @@ def c4(name, blocks_per_mark=25, days=350):
     steps[0] = steps[0] * 12
     t = np.arange(0, n + 1, blocks_per_mark) * 12
     step_P, s, P = P[steps[0] // 12], s[t // 12], P[t // 12]
-    pos = plan(t, s, P, WIDTHS[name], VALUE)
+    pos = plan(t, s, P, WIDTHS[name], VALUE, 10)
     loss = lvr(pos, t, s, P).sum()
     ours = fees(pos, *steps, step_P).sum() - loss
-    err = abs(ours - hedged_cash(pos, t, s, P, steps, step_P)) / loss
+    err = abs(ours - hedged_cash(pos, t, s, P, steps, step_P)) / abs(loss)
     moves = np.searchsorted(t, [p.start for p in pos[1:]])
     spent = costs(pos, VALUE, P[moves], np.full(len(moves), 1e9)).sum()
     return {"positions_opened": len(pos), "gap_over_lvr": err, "simulated_cost_over_lvr_at_1_gwei": round(spent / loss, 4),
-            "simulated_fees_over_lvr": round(ours / loss + 1, 4), "pass": bool(err <= 1e-9)}
+            "simulated_fees_over_lvr": round(ours / loss + 1, 4), "pass": bool(loss > 0 and err <= 1e-9)}
 
 
 def main():

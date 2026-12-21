@@ -1,7 +1,9 @@
 """Uniswap v3 pool state in integers: tick prices, liquidity, and fee growth rebuilt from events.
 
-Written from the whitepaper (Adams et al., 2021, sections 6.2 to 6.4) and the published interface docs. Square-root
-prices carry 96 fractional bits, fee growth per unit of liquidity carries 128 and wraps at 2**256, as in the pool.
+The maths is from the whitepaper (Adams et al., 2021, sections 6.2 to 6.4). Rounding directions, the way a tick price is
+built up, and the pauses at word edges are not in it: they follow the known behaviour of the deployed contract, so that
+results can match the chain to the last unit. The code is our own and no contract source is included. Square-root prices
+carry 96 fractional bits, fee growth per unit of liquidity carries 128 and wraps at 2**256.
 """
 from decimal import Decimal, localcontext
 from functools import lru_cache

@@ -48,7 +48,7 @@ def tick_range(s, width, spacing):
     return floor((centre - step) / spacing) * spacing, ceil((centre + step) / spacing) * spacing
 
 
-def plan(marks, s, P, width, value, spacing=10):
+def plan(marks, s, P, width, value, spacing):
     """Positions worth `value` USDC, one after the other. Re-centred at a mark when the pool price is out of range.
 
     The last mark closes the position and never opens a new one.
@@ -75,7 +75,7 @@ def lvr(positions, t, s, P):
     out = np.zeros(len(t) - 1)
     for p in positions:
         i, j = np.searchsorted(t, (p.start, p.end))
-        if t[i] != p.start or t[j] != p.end:
+        if j == len(t) or t[i] != p.start or t[j] != p.end:
             raise ValueError("a position starts or ends between two times")
         x, y = holdings(s[i:j + 1], p.lower, p.upper, p.L)
         # x0 (P1 - P0) - [(x1 P1 + y1) - (x0 P0 + y0)], with x0 P0 cancelled
@@ -100,7 +100,9 @@ def fees(positions, ts, token, start, end, growth, P):
     cl, ch = np.clip(lo, a, b), np.clip(hi, a, b)
     weth = token == 1
     with np.errstate(divide="ignore", invalid="ignore"):
-        share = np.where(weth, (ch - cl) / (hi - lo), (1 / cl - 1 / ch) / (1 / lo - 1 / hi))
+        share = (ch - cl) / (hi - lo)
+    # (1/cl - 1/ch) / (1/lo - 1/hi), written so that a tiny step does not become 0/0
+    share = np.where(weth, share, share * (lo * hi) / (cl * ch))
     share = np.where(whole, 1.0, np.where(lo == hi, 0.0, share)) * alive
     L = np.array([p.L for p in positions])[k]
     return share * growth * L * np.where(weth, ETH * P, USDC)

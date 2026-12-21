@@ -30,7 +30,7 @@
     },
     "1%": {
       "positions_opened": 2907,
-      "gap_over_lvr": 5.459013074462275e-14,
+      "gap_over_lvr": 5.446881934296804e-14,
       "simulated_cost_over_lvr_at_1_gwei": 0.0845,
       "simulated_fees_over_lvr": 0.6776,
       "pass": true

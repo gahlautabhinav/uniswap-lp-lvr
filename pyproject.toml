@@ -18,3 +18,4 @@ packages = ["lp_lvr"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts"]

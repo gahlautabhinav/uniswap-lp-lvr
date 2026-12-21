@@ -138,9 +138,9 @@ def growth_from_steps(r):
 
 def compare(pairs):
     """pairs: (label, ours, chain). Sizes of the differences, never the values."""
-    err = [(abs(a - b) / b if b else float(a != 0), n) for n, a, b in pairs]
-    return {"compared": len(pairs), "exactly_equal": sum(a == b for _, a, b in pairs), "largest_relative_error": max(err)[0],
-            "outside_limit": sorted({n for e, n in err if e > LIMIT}), "pass": max(err)[0] <= LIMIT}
+    err = [(float(abs(a - b) / b if b else a != 0), n) for n, a, b in pairs]
+    return {"compared": len(pairs), "exactly_equal": sum(bool(a == b) for _, a, b in pairs), "largest_relative_error": max(err)[0],
+            "outside_limit": sorted({n for e, n in err if not e <= LIMIT}), "pass": all(e <= LIMIT for e, _ in err)}
 
 
 def main():
