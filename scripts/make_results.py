@@ -44,6 +44,12 @@ def change(d, draws, pool):
     return out
 
 
+def over_full(d, w, k, draws):
+    """R_net of a position relative to full range in the same pool, on the same days."""
+    a, b = (ratio(d[w, key]["fees_kept"], d[w, key]["lvr_5min"], draws) for key in (k, k.split()[0] + " full"))
+    return entry(a[0] / b[0], a[1] / b[1])
+
+
 def summarise(daily, variance, shares, c9):
     """daily: one row per window, pool, position and day."""
     d = {(w, f"{p} {n}"): {c: g[c].to_numpy() for c in g.columns[4:]} for (w, p, n), g in daily.groupby(["window", "pool", "position"])}
@@ -65,7 +71,8 @@ def summarise(daily, variance, shares, c9):
             hedged = kept - loss
             r = {"R_net": entry(*ratio(kept, loss, i)), "R_gross": entry(*ratio(x["fees_paid"], loss, i)),
                  "recentrings": int(x["recentrings"].sum()),
-                 "costs_over_lvr": float(cost.sum() / loss.sum()),
+                 "costs_over_lvr": entry(*ratio(cost, loss, i)),
+                 "R_net_over_full_range": over_full(d, w, k, i),
                  "R_net_after_costs": entry(*ratio(kept - cost, loss, i)),
                  "R_net_after_costs_by_size_and_gas": {
                      f"${size:,} gas x{g}": float(((kept - x["swap_cost"]) * size / 1e5 - g * x["gas_cost"]).sum() / (loss.sum() * size / 1e5))
@@ -73,7 +80,7 @@ def summarise(daily, variance, shares, c9):
                  "hedged_usd_per_day": {**entry(hedged.mean(), hedged[i].mean(1)), "share_of_days_above_zero": float((hedged > 0).mean())},
                  "R_net_by_interval": {n: float(kept.sum() / x[f"lvr_{n}"].sum()) for n in ("block", "1min", "5min", "1h")},
                  "R_net_by_price": {n: float(x[f"fees_kept_{n}"].sum() / x[f"lvr_5min_{n}"].sum()) for n in OTHER_PRICES},
-                 "lvr_change_by_price": {n: float(x[f"lvr_5min_{n}"].sum() / loss.sum() - 1) for n in OTHER_PRICES},
+                 "lvr_change_by_price": {n: entry(*(v - 1 for v in ratio(x[f"lvr_5min_{n}"], loss, i))) for n in OTHER_PRICES},
                  "R_net_by_volatility": {n: entry(*ratio(kept * (group[w] == j), loss * (group[w] == j), i))
                                          for j, n in enumerate(("low", "middle", "high"))}}
             s = shares[(shares["window"] == w) & (shares["pool"] + " " + shares["position"] == k)].iloc[0]
@@ -119,18 +126,18 @@ def verdicts(r):
     x = {w: {k: W[w][k]["R_gross"] for k in (main, "030 full")} for w in WINDOWS}
     add("P4", "the 0.30% pool has a higher R_gross in both windows",
         all(x[w]["030 full"]["value"] > x[w][main]["value"] for w in WINDOWS), x)
-    x = {w: {k: W[w][k]["R_net"]["value"] / W[w][main]["R_net"]["value"] - 1 for k in KEYS[1:4]} for w in WINDOWS}
+    x = {w: {k: W[w][k]["R_net_over_full_range"] for k in KEYS[1:4]} for w in WINDOWS}
     add("P5", "before costs, R_net at each width is within 10% of full range in each window",
-        all(abs(v) <= 0.10 for w in WINDOWS for v in x[w].values()), x)
+        all(0.90 <= v["value"] <= 1.10 for w in WINDOWS for v in x[w].values()), x)
     x = {w: {k: W[w][k]["costs_over_lvr"] for k in KEYS[1:4]} for w in WINDOWS}
     add("P6", "costs are 5-20% of LVR at 1%, under 5% at 5% and under 2% at 20%",
-        all(0.05 <= x[w]["005 1%"] <= 0.20 and x[w]["005 5%"] < 0.05 and x[w]["005 20%"] < 0.02 for w in WINDOWS), x)
+        all(0.05 <= x[w]["005 1%"]["value"] <= 0.20 and x[w]["005 5%"]["value"] < 0.05 and x[w]["005 20%"]["value"] < 0.02 for w in WINDOWS), x)
     x = {w: {k: W[w][main]["R_net_by_volatility"][k] for k in ("low", "high")} for w in WINDOWS}
     add("P7", "R_net is lower on high-volatility days than on low ones, in both windows",
         all(None not in (x[w]["high"]["value"], x[w]["low"]["value"]) and x[w]["high"]["value"] < x[w]["low"]["value"] for w in WINDOWS), x)
     x = {w: {k: W[w][main]["lvr_change_by_price"][k] for k in ("2s_earlier", "2s_later")} for w in WINDOWS}
     add("P8", "reading the price 2 seconds earlier or later changes LVR by less than 3%, in each window",
-        all(abs(v) < 0.03 for w in WINDOWS for v in x[w].values()), x)
+        all(abs(v["value"]) < 0.03 for w in WINDOWS for v in x[w].values()), x)
     return P
 
 
@@ -148,7 +155,7 @@ def tables(r):
         for k in KEYS:
             x = W[w][k]
             s = x["liquidity_share"]["$100,000"]
-            L.append(f"| {w} | {k} | {ci(x['R_net'])} | {ci(x['R_gross'])} | {x['costs_over_lvr']:.2%} | {ci(x['R_net_after_costs'])} | "
+            L.append(f"| {w} | {k} | {ci(x['R_net'])} | {ci(x['R_gross'])} | {ci(x['costs_over_lvr'], '.2%')} | {ci(x['R_net_after_costs'])} | "
                      f"{s['max']:.2%}{' (dollar amounts not realistic)' if s['dollar_amounts_not_realistic'] else ''} |")
     L += ["", "## Predictions", "", "| | Prediction | Verdict |", "|---|---|---|"]
     L += [f"| {k} | {p['prediction']} | {p['verdict']} |" for k, p in r["predictions"].items()]

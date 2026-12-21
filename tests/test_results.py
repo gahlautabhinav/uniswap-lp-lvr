@@ -9,7 +9,7 @@ import pytest
 from check_prices import verdict
 from make_results import KEYS, OTHER_PRICES, summarise, tables, verdicts
 
-from lp_lvr.data import value_at
+from lp_lvr import stats
 from lp_lvr.measure import WIDTHS, measure, realised_variance, window_positions
 from lp_lvr.simulate import arbitraged_pool, market
 from lp_lvr.stats import draw_days, interval, ratio
@@ -33,6 +33,11 @@ def test_interval_matches_theory_on_independent_days():
     lo, hi = interval(draws)
     assert point == pytest.approx(fee.mean() / 100)
     assert (hi - lo) / 2 == pytest.approx(1.96 * 0.2 / 350**0.5, rel=0.25)
+
+
+def test_seed_draws_and_percentiles_are_the_registered_ones():
+    assert (stats.SEED, stats.DRAWS) == (20251227, 10_000)
+    assert interval(np.arange(1001.0)) == [25, 975]
 
 
 def test_ratio_takes_fees_and_lvr_of_the_same_days():
@@ -83,7 +88,7 @@ def test_whole_path_on_simulated_blocks(simulated, result):
         for k in KEYS:
             x = result["windows"][w][k]
             assert 0.6 < x["R_gross"]["value"] < 0.75  # as in the C4 simulation
-            assert x["R_net_after_costs"]["value"] == pytest.approx(x["R_net"]["value"] - x["costs_over_lvr"])
+            assert x["R_net_after_costs"]["value"] == pytest.approx(x["R_net"]["value"] - x["costs_over_lvr"]["value"])
             assert x["R_net_after_costs_by_size_and_gas"]["$100,000 gas x1"] == pytest.approx(x["R_net_after_costs"]["value"])
         assert abs(result["C7"]["005"][w]) < 0.1
         assert sum(result["volatility_days"][w]) == 28
@@ -91,6 +96,17 @@ def test_whole_path_on_simulated_blocks(simulated, result):
         assert not result["windows"][w]["005 1%"]["liquidity_share"]["$10,000"]["dollar_amounts_not_realistic"]
     json.dumps(result, allow_nan=False)
     assert "| P8 |" in tables(result)
+
+
+def test_every_block_length_uses_its_own_draws(simulated, result):
+    d = simulated[0]
+    d = d[(d["pool"] == "005") & (d["position"] == "full")]
+    for block, got in [(7, result["main_result"]["G"]["ci95"]), *((b, result["other_block_lengths"][f"{b} days"]["G"]) for b in (1, 14, 28))]:
+        rng, r = np.random.default_rng(20251227), {}
+        for w in ("before", "after"):
+            g, i = d[d["window"] == w], draw_days(rng, 28, block)
+            r[w] = g["fees_paid"].to_numpy()[i].sum(1) / g["lvr_5min"].to_numpy()[i].sum(1)
+        assert got == pytest.approx(np.percentile(r["after"] / r["before"], [2.5, 97.5]).tolist())
 
 
 def test_smaller_positions_pay_more_gas_per_dollar(result):
@@ -115,10 +131,10 @@ def test_volatility_groups_by_hand(simulated):
 
 def hits():
     e = lambda v, lo=None, hi=None: {"value": v, "ci95": [lo if lo is not None else v - 0.1, hi if hi is not None else v + 0.1]}
-    pos = {"R_net": e(0.7), "R_gross": e(0.9), "costs_over_lvr": 0.01, "R_net_by_volatility": {"low": e(0.9), "high": e(0.6)},
-           "lvr_change_by_price": {"2s_earlier": -0.01, "2s_later": 0.0}}
+    pos = {"R_net": e(0.7), "R_gross": e(0.9), "costs_over_lvr": e(0.01), "R_net_over_full_range": e(1.0), "R_net_by_volatility": {"low": e(0.9), "high": e(0.6)},
+           "lvr_change_by_price": {"2s_earlier": e(-0.01), "2s_later": e(0.0)}}
     w = {k: copy.deepcopy(pos) for k in KEYS}
-    w["005 1%"]["costs_over_lvr"] = 0.05
+    w["005 1%"]["costs_over_lvr"] = e(0.05)
     w["030 full"]["R_gross"] = e(1.1)
     return {"main_result": {"G": e(1.0)}, "windows": {"before": w, "after": copy.deepcopy(w)}}
 
@@ -129,22 +145,21 @@ def test_verdicts_hit_and_each_condition_can_miss():
     flips = [("P1", ("windows", "after", "005 full", "R_net", "ci95"), [0.6, 1.0]),
              ("P2", ("windows", "before", "005 full", "R_net", "value"), 1.0),
              ("P3", ("main_result", "G", "value"), 0.7499), ("P3", ("main_result", "G", "value"), 1.3301),
-             ("P6", ("windows", "after", "005 5%", "costs_over_lvr"), 0.05), ("P6", ("windows", "after", "005 20%", "costs_over_lvr"), 0.02)]
+             ("P6", ("windows", "after", "005 5%", "costs_over_lvr", "value"), 0.05), ("P6", ("windows", "after", "005 20%", "costs_over_lvr", "value"), 0.02)]
     for w in ("before", "after"):
         flips += [("P4", ("windows", w, "030 full", "R_gross", "value"), 0.9),
-                  ("P5", ("windows", w, "005 1%", "R_net", "value"), 0.7 * 1.11), ("P5", ("windows", w, "005 20%", "R_net", "value"), 0.7 * 0.89),
-                  ("P6", ("windows", w, "005 1%", "costs_over_lvr"), 0.2001), ("P6", ("windows", w, "005 1%", "costs_over_lvr"), 0.0499),
+                  ("P5", ("windows", w, "005 1%", "R_net_over_full_range", "value"), 1.101), ("P5", ("windows", w, "005 20%", "R_net_over_full_range", "value"), 0.899),
+                  ("P6", ("windows", w, "005 1%", "costs_over_lvr", "value"), 0.2001), ("P6", ("windows", w, "005 1%", "costs_over_lvr", "value"), 0.0499),
                   ("P7", ("windows", w, "005 full", "R_net_by_volatility", "high", "value"), 0.9),
-                  ("P8", ("windows", w, "005 full", "lvr_change_by_price", "2s_earlier"), -0.03),
-                  ("P8", ("windows", w, "005 full", "lvr_change_by_price", "2s_later"), 0.03)]
+                  ("P8", ("windows", w, "005 full", "lvr_change_by_price", "2s_earlier", "value"), -0.03),
+                  ("P8", ("windows", w, "005 full", "lvr_change_by_price", "2s_later", "value"), 0.03)]
     for name, where, value in flips:
         r = hits()
         x = r
         for k in where[:-1]:
             x = x[k]
         x[where[-1]] = value
-        missed = {k for k, p in verdicts(r).items() if p["verdict"] == "miss"}
-        assert missed == ({"P2", "P5"} if name == "P2" else {name}), (name, where)  # P5 divides by the ratio P2 looks at
+        assert [k for k, p in verdicts(r).items() if p["verdict"] == "miss"] == [name], (name, where)
 
 
 def test_c9_rule():

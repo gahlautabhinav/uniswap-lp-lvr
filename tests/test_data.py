@@ -16,19 +16,19 @@ def candles(rows):
 
 
 FILES = {D1: candles([(MIDNIGHT - 86400, 100.0, 1), (MIDNIGHT - 10, 101.0, 2), (MIDNIGHT - 9, 999.0, 0), (MIDNIGHT - 1, 102.0, 1)]),
-         D2: candles([(MIDNIGHT, 103.0, 1), (MIDNIGHT + 11, 104.0, 1)])}
+         D2: candles([(MIDNIGHT + 5, 103.0, 1), (MIDNIGHT + 11, 104.0, 1)])}
 
 
 def test_price_is_the_last_trade_before_t():
     """A candle that opens at second u holds trades from u up to u + 1, so it is known at u + 1 and not at u."""
     want = {MIDNIGHT - 86399: 100, MIDNIGHT - 10: 100, MIDNIGHT - 9: 101, MIDNIGHT - 8: 101,  # a quiet second carries on
             MIDNIGHT - 1: 101,  # the mark 23:59:59 does not see the candle that opens then
-            MIDNIGHT: 102, MIDNIGHT + 1: 103, MIDNIGHT + 11: 103, MIDNIGHT + 12: 104, MIDNIGHT + 86400: 104}
+            MIDNIGHT: 102, MIDNIGHT + 1: 102, MIDNIGHT + 5: 102, MIDNIGHT + 6: 103, MIDNIGHT + 11: 103, MIDNIGHT + 12: 104, MIDNIGHT + 86400: 104}
     assert last_prices(np.array(list(want)), [D1, D2], FILES.get).tolist() == list(want.values())
 
 
 def test_times_may_come_in_any_order_and_early_ones_are_refused():
-    assert last_prices(np.array([MIDNIGHT + 1, MIDNIGHT - 9]), [D1, D2], FILES.get).tolist() == [103, 101]
+    assert last_prices(np.array([MIDNIGHT + 6, MIDNIGHT - 9]), [D1, D2], FILES.get).tolist() == [103, 101]
     with pytest.raises(ValueError):
         last_prices(np.array([MIDNIGHT - 86400]), [D1, D2], FILES.get)
 
