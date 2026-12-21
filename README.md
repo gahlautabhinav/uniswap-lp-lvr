@@ -68,7 +68,7 @@ Eight predictions were written down and tagged (`git tag preregistration`) befor
 
 - **P1 and P2 are weak tests.** They leaned on published numbers for the same pool.
 - **The after window was calmer.** By the before window's cut-offs it has 191 low- and 53 high-volatility days, against 117 and 117 before.
-- **Dollar amounts for narrow ranges are not realistic.** We assume the position does not change the swaps. At some point a $100,000 position exceeds our limit of 5% of active liquidity at ±5%, ±1% before the switch and at ±20%, ±5%, ±1% after it. The ±1% range peaks at 84%.
+- **Dollar amounts for narrow ranges are not realistic.** We assume the position does not change the swaps. We flag a $100,000 position if it ever holds more than 5% of the pool's active liquidity. Flagged ranges before the switch: ±5%, ±1%. After it: ±20%, ±5%, ±1%, where ±1% peaks at 84%.
 - **Not blind to earlier work.** The pre-registration lists what we had seen, including a study that overlaps three months of the after window.
 
 Limits stated in advance:
