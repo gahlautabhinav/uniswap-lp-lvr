@@ -1,0 +1,39 @@
+{
+  "note": "simulated prices only",
+  "C3_full_range_formula": {
+    "intervals": 1080000,
+    "relative_error": -0.0005835568339693786,
+    "sampling_error": 0.0013608276348795435,
+    "pass": true
+  },
+  "C4_hedged_cash": {
+    "full range": {
+      "positions_opened": 1,
+      "gap_over_lvr": 1.4366865094212887e-14,
+      "simulated_cost_over_lvr_at_1_gwei": 0.0,
+      "simulated_fees_over_lvr": 0.6768,
+      "pass": true
+    },
+    "20%": {
+      "positions_opened": 11,
+      "gap_over_lvr": 6.109227207300784e-14,
+      "simulated_cost_over_lvr_at_1_gwei": 0.0047,
+      "simulated_fees_over_lvr": 0.6774,
+      "pass": true
+    },
+    "5%": {
+      "positions_opened": 162,
+      "gap_over_lvr": 3.894702333305192e-15,
+      "simulated_cost_over_lvr_at_1_gwei": 0.0214,
+      "simulated_fees_over_lvr": 0.6774,
+      "pass": true
+    },
+    "1%": {
+      "positions_opened": 2907,
+      "gap_over_lvr": 5.459013074462275e-14,
+      "simulated_cost_over_lvr_at_1_gwei": 0.0845,
+      "simulated_fees_over_lvr": 0.6776,
+      "pass": true
+    }
+  }
+}
