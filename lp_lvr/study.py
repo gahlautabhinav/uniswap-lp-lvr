@@ -19,3 +19,9 @@ def days(first, last):
 def day_end(d):
     """Unix time of 23:59:59 UTC on day d: always an Ethereum slot start (11 mod 12)."""
     return int(datetime(d.year, d.month, d.day, 23, 59, 59, tzinfo=timezone.utc).timestamp())
+
+
+def window(name):
+    """Opening and closing mark: the last slot of the day before the window and of its last day."""
+    first, last = {"before": BEFORE, "after": AFTER}[name]
+    return day_end(first - timedelta(1)), day_end(last)

@@ -1,6 +1,6 @@
 """Replay every pool event through lp_lvr.pool and check the result against the chain: C1 and C2.
 
-Prints and stores counts and error sizes only. The fee steps are saved to data/raw/replay (not committed) for the main
+Prints and stores counts and error sizes only. The fee steps and the active liquidity are saved to data/raw/replay (not committed) for the main
 study; no total of them is formed here.
 """
 import json
@@ -102,10 +102,12 @@ def replay(job):
         for i, r in enumerate(ranges):
             if r["first"] == str(d):
                 at_start[i] = growth_in(r)
-        rows = []
+        rows, depth = [], []
         for ts, event, topics, data in events(d, name):
             x = decode(event, topics, data)
             rows += [(ts, s[0], s[1] / Q96, s[2] / Q96, s[3] / Q128, s[4] / Q128) for s in pool.apply(event, x)]
+            if event != "Flash":
+                depth.append((ts, float(pool.liquidity)))
             if event == "Swap":
                 same = pool.liquidity == x["liquidity"], pool.tick == x["tick"]
                 c2["swaps"] += 1
@@ -115,6 +117,8 @@ def replay(job):
                     c2["first_difference"] = [str(d), int(ts), *same]
         df = pd.DataFrame(rows, columns=["ts", "token", "start", "end", "kept", "paid"]).astype({"token": "int8"})
         df.to_parquet(OUT / name / f"{d}.parquet", index=False)
+        depth = pd.DataFrame(depth, columns=["ts", "liquidity"]).drop_duplicates("ts", keep="last")
+        depth.to_parquet(OUT / f"{name}_liquidity" / f"{d}.parquet", index=False)
         chain = [int(state[str(d)][name]["fee_growth_global"][k]) for k in (0, 1)]
         prev = [int(state[str(d - timedelta(1))][name]["fee_growth_global"][k]) for k in (0, 1)]
         pairs += [(str(d), (g - b) % WRAP, (c - p) % WRAP) for g, b, c, p in zip(pool.growth, before, chain, prev)]
@@ -148,6 +152,7 @@ def main():
     snap, state, blocks = (json.loads((CHAIN / f"{n}.json").read_text()) for n in ("snapshot", "day_end_state", "day_blocks"))
     for p in POOLS:
         (OUT / p).mkdir(parents=True, exist_ok=True)
+        (OUT / f"{p}_liquidity").mkdir(exist_ok=True)
     ranges = pick_ranges(snap, state)
     chain_ranges = chain_range_growth(ranges, blocks, state)
     with Workers(2) as w:
