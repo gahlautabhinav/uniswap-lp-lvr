@@ -1,0 +1,25 @@
+{
+  "before": {
+    "marks": 100801,
+    "median_absolute_log_gap": {
+      "correct": 0.00034787020598070484,
+      "5min_earlier": 0.0008548018188818673,
+      "5min_later": 0.0010343457674499845,
+      "1h_earlier": 0.0033061955800075538,
+      "1h_later": 0.0033324705428228185
+    },
+    "pass": true
+  },
+  "after": {
+    "marks": 100801,
+    "median_absolute_log_gap": {
+      "correct": 0.0002935099945240438,
+      "5min_earlier": 0.0005889632564963776,
+      "5min_later": 0.0007453976571563103,
+      "1h_earlier": 0.002464247002317066,
+      "1h_later": 0.0024813173540456646
+    },
+    "pass": true
+  },
+  "pass": true
+}
